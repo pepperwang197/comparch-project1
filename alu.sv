@@ -20,7 +20,7 @@ module alu (
             3'b111:
                 result = op1 & op1;
             3'b001:
-                result = op1 << op2
+                result = op1 << op2;
             3'b101:
                 if (funct7 == 7'b0100000)
                     result = op1 >>> op2;
@@ -30,5 +30,6 @@ module alu (
                 result = op1 < op2;
             3'b011:
                 result = unsigned'(op1) < op2;
+        endcase
     end
 endmodule

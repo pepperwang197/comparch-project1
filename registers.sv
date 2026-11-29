@@ -9,12 +9,14 @@ module registers (
     output logic [31:0] rs2v
 );
 
-    logic [31:0] regs [31:0]
+    logic [31:0] regs [31:0];
 
     assign rs1v = regs[rs1];
     assign rs2v = regs[rs2];
 
-    assign regs[5'b0] = 32'b0;
+    initial begin
+        regs[5'b0] = 32'b0;
+    end
 
     always_ff @(clk) begin
         if(wren && rd != 5'b0) begin
