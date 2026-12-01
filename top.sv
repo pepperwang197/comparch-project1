@@ -123,10 +123,10 @@ module top(
                 if(
                     (funct3 == 3'b000 & rs1v == rs2v) |
                     (funct3 == 3'b001 & rs1v != rs2v) |
-                    (funct3 == 3'b100 & rs1v < rs2v) |
-                    (funct3 == 3'b101 & rs1v > rs2v) |
-                    (funct3 == 3'b110 & unsigned'(rs1v) < unsigned'(rs2v)) |
-                    (funct3 == 3'b111 & unsigned'(rs1v) > unsigned'(rs2v))
+                    (funct3 == 3'b100 & $signed(rs1v) < $signed(rs2v)) | // will double check if this shld be signed later
+                    (funct3 == 3'b101 & $signed(rs1v) > $signed(rs2v)) |
+                    (funct3 == 3'b110 & rs1v < rs2v) |
+                    (funct3 == 3'b111 & rs1v > rs2v)
                 ) begin
                     pc = pc + imm;
                 end

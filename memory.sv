@@ -4,7 +4,7 @@
 // 32-bit address space.
 //
 // Data memory spans addresses 0x00000000 to 0x00000FFF and can be written to 
-// or read from in words (4 bytes), half words (two bytes), or signle bytes. 
+// or read from in words (4 bytes), half words (two bytes), or single bytes. 
 // Word access are aligned to four-byte boundaries. Half-word accesses are 
 // aligned to two-byte boundaries. Half-word and single-byte reads can either 
 // be signed or unsigned. With the exception of the addresses associated with
