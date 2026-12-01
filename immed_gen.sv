@@ -9,11 +9,14 @@ module immed_gen (
         case (op)
             7'b0110111:
                 extended = { imm[31:12], 12'b0 }; // U-type
-            7'b0000011: begin
+            7'b0010011: begin
                 if ( imm[14:12] == 3'b001 | imm[14:12] == 3'b101 )
-                    extended = imm[24:20]; // I-type
+                    extended = { 27'b0, imm[24:20] }; // I-type
                 else
                     extended = { {20{imm[31]}}, imm[31:20] }; // I-type but for shift
+            end
+            7'b0000011: begin
+                extended = { 27'b0, imm[24:20] }; // I-type
             end
             7'b0100011:
                 extended = { {20{imm[31]}}, imm[31:25], imm[11:7] }; // S-type

@@ -15,10 +15,12 @@ module registers (
     assign rs2v = regs[rs2];
 
     initial begin
-        regs[5'b0] = 32'b0;
+        for(int i=0; i<32; i++) begin
+            regs[i] = 32'b0;
+        end
     end
 
-    always_ff @(clk) begin
+    always_ff @(posedge clk) begin
         if(wren && rd != 5'b0) begin
             regs[rd] <= rdv;
         end
