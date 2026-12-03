@@ -7,16 +7,18 @@ module immed_gen (
     always_comb begin
         extended = 32'bx;
         case (op)
-            7'b0110111:
+            7'b0110111, // lui
+            7'b0010111: // auipc
                 extended = { imm[31:12], 12'b0 }; // U-type
             7'b0010011: begin
                 if ( imm[14:12] == 3'b001 | imm[14:12] == 3'b101 )
-                    extended = { 27'b0, imm[24:20] }; // I-type
+                    extended = { 27'b0, imm[24:20] }; // I-type but for shift
                 else
-                    extended = { {20{imm[31]}}, imm[31:20] }; // I-type but for shift
+                    extended = { {20{imm[31]}}, imm[31:20] }; // I-type
             end
+            7'b1100111, // jalr
             7'b0000011: begin
-                extended = { 27'b0, imm[24:20] }; // I-type
+                extended = { {20{imm[31]}}, imm[31:20] }; // I-type
             end
             7'b0100011:
                 extended = { {20{imm[31]}}, imm[31:25], imm[11:7] }; // S-type
