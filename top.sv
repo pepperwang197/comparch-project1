@@ -20,6 +20,7 @@ module top(
     logic [31:0] instruction;
 
     logic [31:0] pc = 31'h1000;
+    logic [31:0] pc_next;
 
     memory #(
         .IMEM_INIT_FILE_PREFIX  ("rv32i_test")
@@ -89,6 +90,11 @@ module top(
 
     always_comb begin
         wren = 1'b0;
+        op1 = 32'b0;
+        op2 = 32'b0;
+        rdv = 32'b0;
+        pc_next = pc + 32'd4;
+
         case (instruction[6:0])
             7'b0110011: begin // R type
                 op1 = rs1v;
@@ -124,7 +130,7 @@ module top(
                     (funct3 == 3'b110 & rs1v < rs2v) |
                     (funct3 == 3'b111 & rs1v >= rs2v)
                 ) begin
-                    pc = pc + imm;
+                    pc_next = pc + imm;
                 end
             end
             7'b0110111: begin // lui U type
@@ -139,13 +145,13 @@ module top(
                 wren = 1'b1;
                 rdv = pc + 3'd4;
                 // there might be something wrong with this idk
-                pc = pc + imm;
+                pc_next = pc + imm;
             end
             7'b1100111: begin // jalr I type
                 wren = 1'b1;
                 rdv = (pc + 3'd4) & 32'hFFFFFFFE;
 
-                pc = rs1v + imm;
+                pc_next = rs1v + imm;
             end
             default: begin
                 
@@ -154,6 +160,6 @@ module top(
     end
     
     always_ff @(posedge clk) begin
-        pc <= pc + 32'd4;
+        pc <= pc_next;
     end
 endmodule
