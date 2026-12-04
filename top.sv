@@ -11,12 +11,6 @@ module top(
     output logic RGB_B
 );
 
-    logic reset;
-    logic led;
-    logic red;
-    logic green;
-    logic blue;
-
     logic [2:0] funct3;
     logic dmem_wren = 1'b0;
     logic [31:0] dmem_address = 31'd0;
@@ -81,6 +75,7 @@ module top(
     alu alu (
         .op1 (op1),
         .op2 (op2),
+        .opcode (instruction[6:0]),
         .funct3 (funct3),
         .funct7 (funct7),
         .result (result)
@@ -118,15 +113,16 @@ module top(
             7'b0100011: begin // S (store) type
                 dmem_address = imm + rs1v;
                 dmem_data_in = rs2v;
+                dmem_wren = 1'b1;
             end
             7'b1100011: begin // B type
                 if(
                     (funct3 == 3'b000 & rs1v == rs2v) |
                     (funct3 == 3'b001 & rs1v != rs2v) |
                     (funct3 == 3'b100 & $signed(rs1v) < $signed(rs2v)) | // will double check if this shld be signed later
-                    (funct3 == 3'b101 & $signed(rs1v) > $signed(rs2v)) |
+                    (funct3 == 3'b101 & $signed(rs1v) >= $signed(rs2v)) |
                     (funct3 == 3'b110 & rs1v < rs2v) |
-                    (funct3 == 3'b111 & rs1v > rs2v)
+                    (funct3 == 3'b111 & rs1v >= rs2v)
                 ) begin
                     pc = pc + imm;
                 end
@@ -147,7 +143,7 @@ module top(
             end
             7'b1100111: begin // jalr I type
                 wren = 1'b1;
-                rdv = pc + 3'd4;
+                rdv = (pc + 3'd4) & 32'hFFFFFFFE;
 
                 pc = rs1v + imm;
             end
