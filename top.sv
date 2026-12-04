@@ -11,6 +11,13 @@ module top(
     output logic RGB_B
 );
 
+    localparam [1:0] FETCH  = 2'b00;
+    localparam [1:0] DO_STUFF = 2'b01;
+    localparam [1:0] WRITE_BACK = 2'b10;
+
+    logic [1:0] state;
+    logic [1:0] state_next;
+
     logic [2:0] funct3;
     logic dmem_wren = 1'b0;
     logic [31:0] dmem_address = 31'd0;
@@ -21,6 +28,25 @@ module top(
 
     logic [31:0] pc = 31'h1000;
     logic [31:0] pc_next;
+
+    always_comb begin
+        state_next <= 2'bxx;
+        case (state)
+            FETCH:
+                state_next <= DO_STUFF;
+            DO_STUFF:
+                state_next <= WRITE_BACK;
+            WRITE_BACK:
+                state_next <= FETCH;
+        endcase
+    end
+
+    always_ff @( posedge clk ) begin
+        state = next_state;
+        if(state == WRITE_BACK) begin
+            pc = pc_next;
+        end
+    end
 
     memory #(
         .IMEM_INIT_FILE_PREFIX  ("rv32i_test")
@@ -97,29 +123,48 @@ module top(
 
         case (instruction[6:0])
             7'b0110011: begin // R type
-                op1 = rs1v;
-                op2 = rs2v;
-
-                wren = 1'b1;
-                rdv = result;
+                case (state)
+                    DO_STUFF: begin
+                        op1 = rs1v;
+                        op2 = rs2v;
+                    end
+                    WRITE_BACK: begin
+                        wren = 1'b1;
+                        rdv = result;
+                    end
+                endcase
             end
             7'b0010011: begin // I type ALU
-                op1 = rs1v;
-                op2 = imm;
-
-                wren = 1'b1;
-                rdv = result;
+                case (state)
+                    DO_STUFF: begin
+                        op1 = rs1v;
+                        op2 = imm;
+                    end
+                    WRITE_BACK: begin
+                        wren = 1'b1;
+                        rdv = result;
+                    end
+                endcase
             end
             7'b0000011: begin // I type load
-                dmem_address = imm + rs1v;
-                
-                wren = 1'b1;
-                rdv = dmem_data_out;
+                case (state)
+                    DO_STUFF:
+                        dmem_address = imm + rs1v;
+                    WRITE_BACK: begin
+                        wren = 1'b1;
+                        rdv = dmem_data_out;
+                    end
+                endcase
             end
             7'b0100011: begin // S (store) type
-                dmem_address = imm + rs1v;
-                dmem_data_in = rs2v;
-                dmem_wren = 1'b1;
+                case (state)
+                    DO_STUFF: begin
+                        dmem_address = imm + rs1v;
+                        dmem_data_in = rs2v; 
+                    end
+                    WRITE_BACK: 
+                        dmem_wren = 1'b1;
+                endcase                
             end
             7'b1100011: begin // B type
                 if(
@@ -134,32 +179,41 @@ module top(
                 end
             end
             7'b0110111: begin // lui U type
-                wren = 1'b1;
-                rdv = imm;
+                if(state == WRITE_BACK) begin
+                    wren = 1'b1;
+                    rdv = imm;
+                end
             end
             7'b0010111: begin // auipc U type
-                wren = 1'b1;
-                rdv = imm + pc;
+                if(state == WRITE_BACK) begin
+                    wren = 1'b1;
+                    rdv = imm + pc;
+                end
             end
             7'b1101111: begin // jal J type
-                wren = 1'b1;
-                rdv = pc + 3'd4;
-                // there might be something wrong with this idk
-                pc_next = pc + imm;
+                case (state)
+                    DO_STUFF: 
+                        pc_next = pc + imm;
+                    WRITE_BACK: begin
+                        wren = 1'b1;
+                        rdv = pc + 3'd4;
+                    end
+                endcase
             end
             7'b1100111: begin // jalr I type
-                wren = 1'b1;
-                rdv = (pc + 3'd4) & 32'hFFFFFFFE;
-
-                pc_next = rs1v + imm;
+                case (state)
+                    DO_STUFF: 
+                        pc_next = rs1v + imm;
+                    WRITE_BACK: begin
+                        wren = 1'b1;
+                        rdv = (pc + 3'd4) & 32'hFFFFFFFE;
+                    end
+                endcase
             end
             default: begin
                 
             end
         endcase
     end
-    
-    always_ff @(posedge clk) begin
-        pc <= pc_next;
-    end
+
 endmodule
