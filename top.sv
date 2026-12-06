@@ -23,7 +23,6 @@ module top(
     logic [31:0] dmem_address = 31'd0;
     logic [31:0] dmem_data_in = 31'd0;
     logic [31:0] dmem_data_out;
-    // logic [31:0] imem_address = 31'h1000;
     logic [31:0] instruction;
 
     logic [31:0] pc = 31'h1000;
@@ -49,7 +48,7 @@ module top(
     end
 
     memory #(
-        .IMEM_INIT_FILE_PREFIX  ("lea_test")
+        .IMEM_INIT_FILE_PREFIX  ("tests/lea_test")
     ) u1 (
         .clk            (clk), 
         .funct3         (funct3), 
@@ -191,7 +190,7 @@ module top(
             end
             7'b1100111: begin // jalr I type
                 pc_next = (rs1v + imm) & 32'hFFFFFFFE;
-                if (state==WRITE_BACK) begin
+                if (state == WRITE_BACK) begin
                     wren = 1'b1;
                     rdv = pc + 3'd4;
                 end

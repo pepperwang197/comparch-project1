@@ -71,7 +71,7 @@ module proj1_tb;
             $display("%s works!! ^-^", test_name);
         end
         else begin
-            $error("%s is fucked up :( | expected: %h | actual: %h", 
+            $error("%s is upset :( | expected: %h | actual: %h", 
             test_name,
             expected,
             u0.registers.regs[reg_num]);
