@@ -21,7 +21,7 @@ module alu (
             3'b111:
                 result = op1 & op2; // and & andi
             3'b001:
-                result = op1 << op2; // left shift
+                result = op1 << op2[4:0]; // left shift
             3'b101:
                 if (funct7 == 7'b0100000)
                     result = $signed(op1) >>> op2[4:0]; // right shift arithmetic
@@ -30,7 +30,7 @@ module alu (
             3'b010:
                 result = $signed(op1) < $signed(op2); // less than (slt)
             3'b011:
-                result = op1 < op2[4:0]; // less than unsigned (sltu)
+                result = op1 < op2; // less than unsigned (sltu)
         endcase
     end
 endmodule

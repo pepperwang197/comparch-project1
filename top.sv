@@ -30,21 +30,21 @@ module top(
     logic [31:0] pc_next;
 
     always_comb begin
-        state_next <= 2'bxx;
+        state_next = 2'bxx;
         case (state)
             FETCH:
-                state_next <= DO_STUFF;
+                state_next = DO_STUFF;
             DO_STUFF:
-                state_next <= WRITE_BACK;
+                state_next = WRITE_BACK;
             WRITE_BACK:
-                state_next <= FETCH;
+                state_next = FETCH;
         endcase
     end
 
     always_ff @( posedge clk ) begin
-        state = state_next;
+        state <= state_next;
         if(state == WRITE_BACK) begin
-            pc = pc_next;
+            pc <= pc_next;
         end
     end
 
@@ -60,10 +60,10 @@ module top(
         .imem_data_out  (instruction), 
         .dmem_data_out  (dmem_data_out), 
         .reset          (reset), 
-        .led            (led), 
-        .red            (red), 
-        .green          (green), 
-        .blue           (blue)
+        .led            (LED), 
+        .red            (RGB_R), 
+        .green          (RGB_G), 
+        .blue           (RGB_B)
     );
 
     logic wren;
@@ -120,6 +120,9 @@ module top(
         op2 = 32'b0;
         rdv = 32'b0;
         pc_next = pc + 32'd4;
+        dmem_wren = 1'b0;
+        dmem_address = 32'b0;
+        dmem_data_in = 32'b0;
 
         case (instruction[6:0])
             7'b0110011: begin // R type
@@ -139,25 +142,21 @@ module top(
                     rdv = result;
                 end
             end
-            7'b0000011: begin // I type load
-                case (state)
-                    DO_STUFF:
-                        dmem_address = imm + rs1v;
-                    WRITE_BACK: begin
-                        wren = 1'b1;
-                        rdv = dmem_data_out;
-                    end
-                endcase
+            7'b0000011: begin // I type load -- killed cases bc dmem address shld be updated either way
+                dmem_address = imm + rs1v;
+
+                if (state == WRITE_BACK) begin
+                    wren = 1'b1;
+                    rdv = dmem_data_out;
+                end
             end
-            7'b0100011: begin // S (store) type
-                case (state)
-                    DO_STUFF: begin
-                        dmem_address = imm + rs1v;
-                        dmem_data_in = rs2v; 
-                    end
-                    WRITE_BACK: 
-                        dmem_wren = 1'b1;
-                endcase                
+            7'b0100011: begin // S (store) type -- killed cases too
+                dmem_address = imm + rs1v;
+                dmem_data_in = rs2v; 
+                
+                if (state == WRITE_BACK) begin
+                    dmem_wren = 1'b1;
+                end                
             end
             7'b1100011: begin // B type
                 if(
@@ -191,10 +190,10 @@ module top(
                 end
             end
             7'b1100111: begin // jalr I type
-                pc_next = rs1v + imm;
+                pc_next = (rs1v + imm) & 32'hFFFFFFFE;
                 if (state==WRITE_BACK) begin
                     wren = 1'b1;
-                    rdv = (pc + 3'd4) & 32'hFFFFFFFE;
+                    rdv = pc + 3'd4;
                 end
             end
         endcase
