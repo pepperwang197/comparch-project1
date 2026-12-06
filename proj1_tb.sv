@@ -24,10 +24,8 @@ module proj1_tb;
 
         repeat (300)@(negedge clk); //repeating much longer bc its longer thing now
 
-        if (u0.registers.regs[1] === 32'd19)
-            $display("ADDI works! ^-^");
-        else
-            $error("ADDI is fucked up :(");
+        check_reg("Initial ADDI", 1, 32'd10);
+        check_reg("Negative ADDI", 2, 32'hFFFFFFF8);
         
         check_reg("ADDI",  3, 32'h0000000F);
         check_reg("SLTI",  4, 32'h00000001);
