@@ -15,7 +15,7 @@ module top(
     localparam [1:0] DO_STUFF = 2'b01;
     localparam [1:0] WRITE_BACK = 2'b10;
 
-    logic [1:0] state;
+    logic [1:0] state = FETCH;
     logic [1:0] state_next;
 
     logic [2:0] funct3;
@@ -42,7 +42,7 @@ module top(
     end
 
     always_ff @( posedge clk ) begin
-        state = next_state;
+        state = state_next;
         if(state == WRITE_BACK) begin
             pc = pc_next;
         end
@@ -123,28 +123,21 @@ module top(
 
         case (instruction[6:0])
             7'b0110011: begin // R type
-                case (state)
-                    DO_STUFF: begin
-                        op1 = rs1v;
-                        op2 = rs2v;
-                    end
-                    WRITE_BACK: begin
-                        wren = 1'b1;
-                        rdv = result;
-                    end
-                endcase
+                op1 = rs1v;
+                op2 = rs2v;
+
+                if(state==WRITE_BACK) begin
+                    wren = 1'b1;
+                    rdv = result;
+                end
             end
             7'b0010011: begin // I type ALU
-                case (state)
-                    DO_STUFF: begin
-                        op1 = rs1v;
-                        op2 = imm;
-                    end
-                    WRITE_BACK: begin
-                        wren = 1'b1;
-                        rdv = result;
-                    end
-                endcase
+                op1 = rs1v;
+                op2 = imm;
+                if(state==WRITE_BACK) begin
+                    wren = 1'b1;
+                    rdv = result;
+                end
             end
             7'b0000011: begin // I type load
                 case (state)
@@ -191,27 +184,18 @@ module top(
                 end
             end
             7'b1101111: begin // jal J type
-                case (state)
-                    DO_STUFF: 
-                        pc_next = pc + imm;
-                    WRITE_BACK: begin
-                        wren = 1'b1;
-                        rdv = pc + 3'd4;
-                    end
-                endcase
+                pc_next = pc + imm;
+                if (state == WRITE_BACK) begin
+                    wren = 1'b1;
+                    rdv = pc + 3'd4;
+                end
             end
             7'b1100111: begin // jalr I type
-                case (state)
-                    DO_STUFF: 
-                        pc_next = rs1v + imm;
-                    WRITE_BACK: begin
-                        wren = 1'b1;
-                        rdv = (pc + 3'd4) & 32'hFFFFFFFE;
-                    end
-                endcase
-            end
-            default: begin
-                
+                pc_next = rs1v + imm;
+                if (state==WRITE_BACK) begin
+                    wren = 1'b1;
+                    rdv = (pc + 3'd4) & 32'hFFFFFFFE;
+                end
             end
         endcase
     end
