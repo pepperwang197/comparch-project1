@@ -49,7 +49,7 @@ module top(
     end
 
     memory #(
-        .IMEM_INIT_FILE_PREFIX  ("rv32i_test")
+        .IMEM_INIT_FILE_PREFIX  ("lea_test")
     ) u1 (
         .clk            (clk), 
         .funct3         (funct3), 
