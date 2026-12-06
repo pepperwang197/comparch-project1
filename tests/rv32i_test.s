@@ -18,9 +18,9 @@
     jal x16, -8             # pc = 0x44, x16 = 0x00000048
     bltu x3, x4, 8          # pc = 0x48
     blt x3, x4, 20          # pc = 0x4C
-                            # pc = 0x50
-                            # pc = 0x54
-                            # pc = 0x58
+    nop                     # pc = 0x50
+    nop                     # pc = 0x54
+    nop                     # pc = 0x58
     jalr x14, 0(x13)        # pc = 0x5C, x14 = 0x00000060
     addi x17, x0, 0xC0      # pc = 0x60, x17 = 0x000000C0
     sb x17, -4(x0)          # pc = 0x64
