@@ -12,7 +12,7 @@ module immed_gen (
                 extended = { imm[31:12], 12'b0 }; // U-type
             7'b0010011: begin
                 if ( imm[14:12] == 3'b001 | imm[14:12] == 3'b101 )
-                    extended = { 27'b0, imm[24:20] }; // I-type but for shift
+                    extended = { 27'b0, imm[24:20] }; // I-type for shift
                 else
                     extended = { {20{imm[31]}}, imm[31:20] }; // I-type
             end

@@ -3,12 +3,10 @@
 `include "alu.sv"
 `include "immed_gen.sv"
 
-module top(
-    input logic clk,
-    output logic LED, 
-    output logic RGB_R, 
-    output logic RGB_G, 
-    output logic RGB_B
+module top #(
+    parameter IMEM_INIT_FILE_PREFIX = ""
+)(
+    input logic clk
 );
 
     localparam [1:0] FETCH  = 2'b00;
@@ -48,8 +46,8 @@ module top(
     end
 
     memory #(
-        .IMEM_INIT_FILE_PREFIX  ("tests/lea_test")
-    ) u1 (
+        .IMEM_INIT_FILE_PREFIX  (IMEM_INIT_FILE_PREFIX)
+    ) mem (
         .clk            (clk), 
         .funct3         (funct3), 
         .dmem_wren      (dmem_wren), 
@@ -86,7 +84,6 @@ module top(
 
     logic [31:0] op1;
     logic [31:0] op2;
-    // funct3 is declared up above where the memory is
     logic [6:0] funct7;
     logic [31:0] result;
 
@@ -141,7 +138,7 @@ module top(
                     rdv = result;
                 end
             end
-            7'b0000011: begin // I type load -- killed cases bc dmem address shld be updated either way
+            7'b0000011: begin // I type load
                 dmem_address = imm + rs1v;
 
                 if (state == WRITE_BACK) begin
@@ -149,7 +146,7 @@ module top(
                     rdv = dmem_data_out;
                 end
             end
-            7'b0100011: begin // S (store) type -- killed cases too
+            7'b0100011: begin // S (store) type
                 dmem_address = imm + rs1v;
                 dmem_data_in = rs2v; 
                 
@@ -161,7 +158,7 @@ module top(
                 if(
                     (funct3 == 3'b000 & rs1v == rs2v) |
                     (funct3 == 3'b001 & rs1v != rs2v) |
-                    (funct3 == 3'b100 & $signed(rs1v) < $signed(rs2v)) | // will double check if this shld be signed later
+                    (funct3 == 3'b100 & $signed(rs1v) < $signed(rs2v)) |
                     (funct3 == 3'b101 & $signed(rs1v) >= $signed(rs2v)) |
                     (funct3 == 3'b110 & rs1v < rs2v) |
                     (funct3 == 3'b111 & rs1v >= rs2v)
