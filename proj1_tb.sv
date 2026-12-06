@@ -68,7 +68,10 @@ module proj1_tb;
         input logic [31:0] expected
     );
         if (u0.registers.regs[reg_num] === expected) begin
-            $display("%s works!! ^-^", test_name);
+            $display("%s works!! ^-^ | expected: %h | actual: %h", 
+            test_name,
+            expected,
+            u0.registers.regs[reg_num]);
         end
         else begin
             $error("%s is upset :( | expected: %h | actual: %h", 
