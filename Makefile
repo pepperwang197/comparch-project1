@@ -12,8 +12,5 @@ prog: #for sram
 clean:
 	rm -rf $(filename).blif $(filename).asc $(filename).json $(filename).bin
 test:
-	iverilog -g2012 -o project1 mp4_tb.sv
-	vvp project1
-test_lea:
 	iverilog -g2012 -o project1 proj1_tb.sv
 	vvp project1
