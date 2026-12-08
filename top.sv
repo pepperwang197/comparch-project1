@@ -1,6 +1,7 @@
 `include "memory.sv"
 `include "registers.sv"
 `include "alu.sv"
+`include "muldiv.sv"
 `include "immed_gen.sv"
 
 module top #(
@@ -85,7 +86,8 @@ module top #(
     logic [31:0] op1;
     logic [31:0] op2;
     logic [6:0] funct7;
-    logic [31:0] result;
+    logic [31:0] alu_result;
+    logic [31:0] muldiv_result;
 
     assign funct7 = instruction[31:25];
     assign rs2 = instruction[24:20];
@@ -101,8 +103,15 @@ module top #(
         .opcode (instruction[6:0]),
         .funct3 (funct3),
         .funct7 (funct7),
-        .result (result)
+        .result (alu_result)
     );
+
+    muldiv muldiv (
+        .op1 (op1),
+        .op2 (op2),
+        .funct3 (funct3),
+        .result (muldiv_result)
+    )
 
     immed_gen immed_gen (
         .imm (instruction),
@@ -127,7 +136,7 @@ module top #(
 
                 if(state==WRITE_BACK) begin
                     wren = 1'b1;
-                    rdv = result;
+                    rdv = alu_result;
                 end
             end
             7'b0010011: begin // I type ALU
@@ -135,7 +144,7 @@ module top #(
                 op2 = imm;
                 if(state==WRITE_BACK) begin
                     wren = 1'b1;
-                    rdv = result;
+                    rdv = alu_result;
                 end
             end
             7'b0000011: begin // I type load
@@ -190,6 +199,15 @@ module top #(
                 if (state == WRITE_BACK) begin
                     wren = 1'b1;
                     rdv = pc + 3'd4;
+                end
+            end
+            7'b0110011: begin // multiply/divide
+                op1 = rs1v;
+                op2 = rs2v;
+
+                if(state==WRITE_BACK) begin
+                    wren = 1'b1;
+                    rdv = muldiv_result;
                 end
             end
         endcase
