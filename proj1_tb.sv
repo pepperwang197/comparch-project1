@@ -97,6 +97,10 @@ module proj1_tb;
         check_reg("BGEU branch", u1.registers.regs[25], 32'd0);
         check_reg("BGEU no branch", u1.registers.regs[26], 32'd5);
 
+        ///////////////////////////////////////////
+
+        check_reg("")
+
         $finish;
     end
 
