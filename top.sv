@@ -111,7 +111,7 @@ module top #(
         .op2 (op2),
         .funct3 (funct3),
         .result (muldiv_result)
-    )
+    );
 
     immed_gen immed_gen (
         .imm (instruction),
@@ -130,18 +130,25 @@ module top #(
         dmem_data_in = 32'b0;
 
         case (instruction[6:0])
-            7'b0110011: begin // R type
+            7'b0110011: begin // R type -- this includes multiplication + division, so adding case statements here
                 op1 = rs1v;
                 op2 = rs2v;
 
                 if(state==WRITE_BACK) begin
                     wren = 1'b1;
-                    rdv = alu_result;
+
+                    if (funct7 == 7'b0000001) begin
+                        rdv = muldiv_result;
+                    end
+                    else begin
+                        rdv = alu_result;
+                    end
                 end
             end
             7'b0010011: begin // I type ALU
                 op1 = rs1v;
                 op2 = imm;
+                
                 if(state==WRITE_BACK) begin
                     wren = 1'b1;
                     rdv = alu_result;
@@ -189,6 +196,7 @@ module top #(
             end
             7'b1101111: begin // jal J type
                 pc_next = pc + imm;
+
                 if (state == WRITE_BACK) begin
                     wren = 1'b1;
                     rdv = pc + 3'd4;
@@ -196,18 +204,10 @@ module top #(
             end
             7'b1100111: begin // jalr I type
                 pc_next = (rs1v + imm) & 32'hFFFFFFFE;
+                
                 if (state == WRITE_BACK) begin
                     wren = 1'b1;
                     rdv = pc + 3'd4;
-                end
-            end
-            7'b0110011: begin // multiply/divide
-                op1 = rs1v;
-                op2 = rs2v;
-
-                if(state==WRITE_BACK) begin
-                    wren = 1'b1;
-                    rdv = muldiv_result;
                 end
             end
         endcase

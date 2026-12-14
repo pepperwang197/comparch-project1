@@ -17,9 +17,14 @@ module proj1_tb;
         .clk (clk)
     );
 
+    top #(
+        .IMEM_INIT_FILE_PREFIX ("tests/test3_")
+    ) u2 (
+        .clk (clk)
+    );
+
     // clock toggles every 50 ns
     always #5 clk = ~clk;
-
 
     initial begin
         $dumpfile("proj1.vcd");
@@ -99,7 +104,44 @@ module proj1_tb;
 
         ///////////////////////////////////////////
 
-        check_reg("")
+        check_reg("Initial ADDI 1", u2.registers.regs[1], 32'd5);
+        check_reg("Initial ADDI 2", u2.registers.regs[2], 32'd2);
+        check_reg("Negative ADDI", u2.registers.regs[3], -32'sd30);
+        check_reg("Initial LUI", u2.registers.regs[4], 32'd4096);
+
+        check_reg("MUL positive", u2.registers.regs[5], 32'd10);
+        check_reg("MULH positive", u2.registers.regs[6], 32'h00000000);
+
+        check_reg("MUL negative", u2.registers.regs[7], -32'sd150);
+        check_reg("MULH negative", u2.registers.regs[8], 32'hFFFFFFFF);
+
+        check_reg("MULHSU", u2.registers.regs[9], 32'h00000001);
+
+        check_reg("MULHU", u2.registers.regs[10], 32'h00000000);
+
+        check_reg("DIV positive", u2.registers.regs[11], 32'd2);
+        check_reg("DIV negative", u2.registers.regs[12], -32'sd3);
+
+        check_reg("DIV by zero", u2.registers.regs[13], 32'hFFFFFFFF);
+        check_reg("DIVU by zero", u2.registers.regs[14], 32'hFFFFFFFF);
+
+        check_reg("REM", u2.registers.regs[15], 32'd1);
+        check_reg("REM large dividend", u2.registers.regs[16], 32'd1);
+
+        check_reg("REM by zero", u2.registers.regs[17], 32'd5);
+        check_reg("REMU by zero", u2.registers.regs[18], 32'd5);
+ 
+        check_reg("DIVU unsigned", u2.registers.regs[19], 32'h7FFFFFF1);
+        check_reg("REMU unsigned", u2.registers.regs[20], 32'd1);
+        check_reg("MULHU nonzero upper bits", u2.registers.regs[21], 32'd1);
+
+        check_reg("REM negative exact", u2.registers.regs[22], 32'd0);
+        check_reg("REM negative nonzero", u2.registers.regs[23], -32'sd30);
+
+        check_reg("MULHSU negative signed", u2.registers.regs[24], 32'hFFFFFFFF);
+
+        check_reg("DIV signed overflow", u2.registers.regs[27], 32'h80000000);
+        check_reg("REM signed overflow", u2.registers.regs[28], 32'd0);
 
         $finish;
     end
